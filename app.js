@@ -171,7 +171,10 @@
   function renderCollection() {
     const st = Engine.state;
     $('collection-count2').textContent = `${st.animals.length}/${ANIMALS.length}`;
-    $('grid').innerHTML = ANIMALS.map(a => {
+    // Insamlade djur först, det senaste överst; sedan de som ännu inte hittats.
+    const owned = [...new Set(st.animals.slice().reverse())].map(id => ANIMALS.find(a => a.id === id)).filter(Boolean);
+    const locked = ANIMALS.filter(a => !st.animals.includes(a.id));
+    $('grid').innerHTML = owned.concat(locked).map(a => {
       const has = st.animals.includes(a.id);
       const gold = st.gold.includes(a.id);
       return `<div class="tile ${has ? '' : 'locked'} ${gold ? 'gold' : ''}">${animalSvg(a.id)}<p>${has ? esc(a.name) + (gold ? ' ✨' : '') : '???'}</p></div>`;
