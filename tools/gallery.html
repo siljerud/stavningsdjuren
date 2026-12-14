@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+body{margin:0;background:#FDE9F5;font-family:system-ui;display:grid;grid-template-columns:repeat(8,1fr);gap:4px;padding:4px}
+div{background:#fff;border-radius:10px;text-align:center;font-size:11px}
+svg{width:100%;display:block}
+</style></head><body>
+<script src="../animals.js"></script>
+<script>document.body.innerHTML = ANIMALS.map(a => `<div>${animalSvg(a.id)}${a.name}</div>`).join('');</script>
+</body></html>
