@@ -1,6 +1,6 @@
 // Service worker: cachar appen så att den fungerar offline.
 // Höj VERSION när filer ändras, så hämtas den nya versionen.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = 'ordquiz-' + VERSION;
 const FILES = [
   './', 'index.html', 'style.css', 'app.js', 'engine.js', 'speech.js', 'animals.js', 'manifest.webmanifest',

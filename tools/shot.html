@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<!-- Förhandsvisning för skärmdumpar: tools/shot.html?step=quiz|wrong|result|collection|parent -->
+<!-- Förhandsvisning för skärmdumpar: tools/shot.html?step=start|home2|quiz|wrong|result|worlddone|collection|parent -->
 <html><head><meta charset="utf-8"><style>html,body{margin:0;background:#333}iframe{border:0;width:390px;height:844px;display:block}</style></head>
 <body><iframe id="f" src="../index.html"></iframe>
 <script>
 const step = new URLSearchParams(location.search).get('step') || 'start';
 const f = document.getElementById('f');
+const h = new URLSearchParams(location.search).get('h'); if (h) f.style.height = h + 'px';
 f.onload = () => {
   const w = f.contentWindow, d = f.contentDocument, $ = id => d.getElementById(id);
   w.localStorage.clear();
@@ -17,11 +18,15 @@ f.onload = () => {
       const res = qs.map((q, i) => w.Engine.answer(q, (r % 2 === 0 || i > 2) ? q.word.w : q.word.d[0]));
       w.Engine.finishRound(qs, res);
     }
-    w.Engine.state.animals.push('galaxkatt', 'isdrake', 'molnkanin'); w.Engine.state.gold.push('galaxkatt');
+    const E = w.Engine;
+    E.state.animals = [...E.worldAnimals(1), ...E.worldAnimals(2).slice(0, 3), 'galaxkatt'];
+    E.state.gold = [E.worldAnimals(1)[0]]; E.setWorld(2);
     if (step === 'collection') $('btn-collection').click();
     else { $('btn-parent').click(); $('gate-input').value = $('gate-q').textContent.split(' × ').reduce((a, b) => a * b, 1); $('gate-ok').click(); }
     return;
   }
+  if (step === 'worlddone') { w.Engine.state.animals = w.Engine.worldAnimals(1).slice(0, 9); }
+  if (step === 'home2') { w.Engine.state.animals = [...w.Engine.worldAnimals(1), ...w.Engine.worldAnimals(2).slice(0, 4)]; w.Engine.setWorld(2); d.querySelector('[data-go]').click(); return; }
   $('btn-play').click();
   if (step === 'wrong') {
     const opts = [...$('options').children];
@@ -30,7 +35,7 @@ f.onload = () => {
     const word = w.Engine.WORDS.find(x => qq.includes(x.w) && x.d.every(y => qq.includes(y)));
     opts.find(o => o.textContent !== word.w).click();
   }
-  if (step === 'result') {
+  if (step === 'result' || step === 'worlddone') {
     const answerOne = n => {
       if (!n) return;
       const opts = [...$('options').children].map(o => o.textContent);

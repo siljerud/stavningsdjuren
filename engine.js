@@ -80,7 +80,8 @@
   function freshState() {
     return {
       v: 1,
-      level: START_LEVEL,
+      level: START_LEVEL, // ordsvårighet 1–10, hålls inom aktiv nivås spann
+      world: 1,          // aktiv nivå (1–4), se window.WORLDS
       round: 0,          // antal spelade omgångar
       highStreak: 0,     // omgångar i rad med ≥9 rätt
       words: {},         // ord -> { a: försök, x: fel, due, step, rep, m }
@@ -91,12 +92,32 @@
       history: [],       // { t, lvl, score }
     };
   }
-  let state = load();
+  // ---------- Nivåer (4 st, 10 djur var) ----------
+  const WORLDS = window.WORLDS;
+  const worldInfo = w => WORLDS[w - 1];
+  const worldAnimals = w => window.ANIMALS.filter(a => a.world === w).map(a => a.id);
+  const worldComplete = w => worldAnimals(w).every(id => state.animals.includes(id));
+  const isUnlocked = w => w === 1 || (w <= WORLDS.length && worldComplete(w - 1));
+  const firstIncomplete = () => { for (const W of WORLDS) if (!worldComplete(W.n)) return W.n; return WORLDS.length; };
+  const clampLevel = (l, w) => Math.max(worldInfo(w).min, Math.min(worldInfo(w).max, l));
+
+  // Gammal data (från före nivåerna) eller trasig nivå: välj första ej klara nivån.
+  function normalize(s) {
+    const hadWorld = typeof s.world === 'number';
+    s = Object.assign(freshState(), s);
+    state = s;
+    if (!hadWorld || s.world < 1 || s.world > WORLDS.length || !isUnlocked(s.world)) s.world = firstIncomplete();
+    s.level = clampLevel(s.level, s.world);
+    return s;
+  }
+
+  let state = freshState();
+  state = load();
 
   function load() {
     try {
       const s = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if (s && s.v === 1) return Object.assign(freshState(), s);
+      if (s && s.v === 1) return normalize(s);
     } catch (e) { /* trasig data – börja om */ }
     return freshState();
   }
@@ -191,20 +212,23 @@
   function finishRound(questions, results) {
     const score = results.filter(Boolean).length;
     const wrong = questions.length - score;
-    const out = { score, total: questions.length, levelChange: 0, animal: null, gold: false, rulePraise: null };
+    const out = { score, total: questions.length, levelChange: 0, animal: null, gold: false, rulePraise: null,
+                  world: state.world, worldComplete: null, nextWorld: null };
+    const W = worldInfo(state.world);
 
     state.round++;
-    state.history.push({ t: Date.now(), lvl: state.level, score });
+    state.history.push({ t: Date.now(), lvl: state.level, world: state.world, score });
     if (state.history.length > 500) state.history.shift();
 
     // Nivåanpassning
-    if (wrong >= 4 && state.level > 1) {
+    // Nivåanpassning inom nivåns spann
+    if (wrong >= 4 && state.level > W.min) {
       state.level--;
       state.highStreak = 0;
       out.levelChange = -1;
     } else if (score >= 9) {
       state.highStreak++;
-      if (state.highStreak >= 2 && state.level < 10) {
+      if (state.highStreak >= 2 && state.level < W.max) {
         state.level++;
         state.highStreak = 0;
         out.levelChange = 1;
@@ -213,13 +237,23 @@
       state.highStreak = 0;
     }
 
-    // Belöning för alla rätt
+    // Belöning för alla rätt: ett nytt djur från aktiv nivå, eller guld om nivån redan är klar
     if (score === questions.length) {
-      const all = window.ANIMALS.map(a => a.id);
+      const all = worldAnimals(state.world);
       const missing = all.filter(id => !state.animals.includes(id));
       if (missing.length) {
         out.animal = missing[Math.floor(Math.random() * missing.length)];
         state.animals.push(out.animal);
+        if (missing.length === 1) {
+          out.worldComplete = state.world;
+          const next = WORLDS.find(x => !worldComplete(x.n));
+          if (next) {
+            out.nextWorld = next.n;
+            state.world = next.n;
+            state.level = next.start;
+            state.highStreak = 0;
+          }
+        }
       } else {
         const notGold = all.filter(id => !state.gold.includes(id));
         if (notGold.length) {
@@ -265,20 +299,29 @@
     const mastered = Object.values(state.words).filter(s => s.m).length;
     const inReview = Object.values(state.words).filter(s => s.due !== null).length;
     const recent = state.history.slice(-10);
-    return { level: state.level, rounds: state.round, hardest, rules, mastered, inReview, recent,
+    const worlds = WORLDS.map(W => ({ n: W.n, name: W.name, min: W.min, max: W.max,
+      have: worldAnimals(W.n).filter(id => state.animals.includes(id)).length,
+      total: worldAnimals(W.n).length, complete: worldComplete(W.n), unlocked: isUnlocked(W.n) }));
+    return { level: state.level, world: state.world, worlds, rounds: state.round, hardest, rules, mastered, inReview, recent,
              animals: state.animals.length, gold: state.gold.length };
   }
 
   window.Engine = {
-    RULES, WORDS, ROUND_SIZE,
+    RULES, WORDS, ROUND_SIZE, WORLDS,
+    worldAnimals, worldComplete, isUnlocked,
     get state() { return state; },
     buildRound, answer, finishRound, stats,
-    setLevel(l) { state.level = Math.max(1, Math.min(10, l)); state.highStreak = 0; save(); },
+    setLevel(l) { state.level = clampLevel(l, state.world); state.highStreak = 0; save(); },
+    setWorld(w) {
+      if (!isUnlocked(w)) return false;
+      state.world = w; state.level = worldInfo(w).start; state.highStreak = 0; save();
+      return true;
+    },
     exportData() { return JSON.stringify(state); },
     importData(json) {
       const s = JSON.parse(json);
       if (!s || s.v !== 1) throw new Error('Ogiltig fil');
-      state = Object.assign(freshState(), s);
+      normalize(s);
       save();
     },
     reset() { state = freshState(); save(); },

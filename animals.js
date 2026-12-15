@@ -293,50 +293,61 @@
 
   // ---------- Samlingen ----------
   const LIST = [
-    ['Regnbågsuggla',     'owl',     '#8E7CF0', '#FFE9A8', '#FF8FB1', ['rainbow', 'sparkles']],
-    ['Drakkatt',          'cat',     '#FF8A5B', '#FFE0C2', '#7A3EF0', ['batwings']],
-    ['Glittersköldpadda', 'turtle',  '#7EDDB0', '#FFF4B8', '#36B5A2', ['sparkles']],
+    // Nivå 1: Godisängen
     ['Molnkanin',         'bunny',   '#EAF4FF', '#FFFFFF', '#A7C8FF', ['wings']],
-    ['Stjärnräv',         'fox',     '#FF9F43', '#FFF5E6', '#5B3BC4', ['sparkles']],
     ['Blixtgroda',        'frog',    '#B6F03C', '#F3FFC9', '#FFD23F', ['stripes']],
-    ['Måndrake',          'dragon',  '#6C7BFF', '#D8DEFF', '#FFD95A', ['sparkles']],
     ['Bubbelbläckfisk',   'octopus', '#FF7EB6', '#FFD3E6', '#FFFFFF', ['spots']],
     ['Sockervaddsbjörn',  'bear',    '#FFB3D9', '#FFF0F7', '#A6E3FF', ['bow']],
-    ['Kristallpingvin',   'penguin', '#4A6CF7', '#F2F7FF', '#9FE8FF', ['crown']],
-    ['Solrosaxolotl',     'axolotl', '#FFD35C', '#FFF2C2', '#FF8C42', ['flower']],
-    ['Regnbågsenhörning', 'unicorn', '#FFFFFF', '#FFE6F2', '#FF7EB6', ['rainbow']],
-    ['Galaxkatt',         'cat',     '#3B2A73', '#6A55C2', '#FFD95A', ['galaxy', 'sparkles']],
     ['Godispanda',        'panda',   '#FFF5FB', '#FFFFFF', '#FF5FA2', ['bow']],
-    ['Kometkyckling',     'chick',   '#FFE45C', '#FFF6B8', '#FF9F1C', ['sparkles']],
     ['Molnlejon',         'lion',    '#FFD08A', '#FFF1D6', '#B8D8FF', []],
-    ['Isdrake',           'dragon',  '#8FE3FF', '#E8FAFF', '#FFFFFF', ['sparkles', 'crown']],
-    ['Vulkandrake',       'dragon',  '#FF5B4A', '#FFD28A', '#8A2BE2', []],
     ['Jordgubbsgroda',    'frog',    '#FF5B6E', '#FFE3E6', '#7ED957', ['spots']],
-    ['Blåbärsbjörn',      'bear',    '#5B6CFF', '#DDE1FF', '#A3F0C8', ['flower']],
-    ['Mintuggla',         'owl',     '#7EE0C3', '#EFFFF8', '#2BB39A', ['glasses']],
     ['Persikekanin',      'bunny',   '#FFB38A', '#FFE9DB', '#FF7E9D', ['flower']],
-    ['Havsenhörning',     'unicorn', '#9FE2FF', '#E6FAFF', '#3DA5FF', ['sparkles']],
     ['Lakritsräv',        'fox',     '#4A4A5E', '#F2F2F2', '#FF6FB5', ['bow']],
     ['Citronkyckling',    'chick',   '#FFF06A', '#FFFBD0', '#9BE15D', ['flower']],
-    ['Kosmossköldpadda',  'turtle',  '#A58BFF', '#E7DEFF', '#3B2A73', ['galaxy', 'sparkles']],
-    ['Rosenaxolotl',      'axolotl', '#FFB5D0', '#FFE6EF', '#FF5C93', ['crown']],
+    // Nivå 2: Trollskogen
+    ['Drakkatt',          'cat',     '#FF8A5B', '#FFE0C2', '#7A3EF0', ['batwings']],
+    ['Glittersköldpadda', 'turtle',  '#7EDDB0', '#FFF4B8', '#36B5A2', ['sparkles']],
+    ['Stjärnräv',         'fox',     '#FF9F43', '#FFF5E6', '#5B3BC4', ['sparkles']],
+    ['Solrosaxolotl',     'axolotl', '#FFD35C', '#FFF2C2', '#FF8C42', ['flower']],
+    ['Kometkyckling',     'chick',   '#FFE45C', '#FFF6B8', '#FF9F1C', ['sparkles']],
+    ['Vulkandrake',       'dragon',  '#FF5B4A', '#FFD28A', '#8A2BE2', []],
+    ['Blåbärsbjörn',      'bear',    '#5B6CFF', '#DDE1FF', '#A3F0C8', ['flower']],
+    ['Mintuggla',         'owl',     '#7EE0C3', '#EFFFF8', '#2BB39A', ['glasses']],
     ['Stormuggla',        'owl',     '#7C8BA6', '#E3E9F2', '#FFD23F', ['stripes']],
-    ['Smaragddrake',      'dragon',  '#2ECC71', '#C9F7DA', '#FFD23F', ['crown']],
+    ['Tuggummiaxolotl',   'axolotl', '#7FD6FF', '#E3F6FF', '#FF7EB6', ['bow']],
+    // Nivå 3: Regnbågsdalen
+    ['Regnbågsuggla',     'owl',     '#8E7CF0', '#FFE9A8', '#FF8FB1', ['rainbow', 'sparkles']],
+    ['Måndrake',          'dragon',  '#6C7BFF', '#D8DEFF', '#FFD95A', ['sparkles']],
+    ['Havsenhörning',     'unicorn', '#9FE2FF', '#E6FAFF', '#3DA5FF', ['sparkles']],
+    ['Rosenaxolotl',      'axolotl', '#FFB5D0', '#FFE6EF', '#FF5C93', ['crown']],
     ['Pepparkakslejon',   'lion',    '#D9863B', '#FFE0B8', '#8B4A1B', ['sparkles']],
     ['Mandarinpingvin',   'penguin', '#FF9F43', '#FFFDF2', '#FFE066', ['halo']],
     ['Neonbläckfisk',     'octopus', '#3BE8B0', '#C6FFF0', '#7C4DFF', ['sparkles']],
-    ['Månskenskanin',     'bunny',   '#C9C2FF', '#F2EFFF', '#FFF3A3', ['halo', 'horn']],
     ['Diskokatt',         'cat',     '#FF5FD2', '#FFD6F4', '#5CE1FF', ['glasses', 'sparkles']],
     ['Honungsbjörn',      'bear',    '#FFD45C', '#FFF4C9', '#FF7EB6', ['wings']],
     ['Fjärilsräv',        'fox',     '#FF7EB6', '#FFE6F1', '#7BD3FF', ['wings']],
+    // Nivå 4: Stjärnriket
+    ['Kristallpingvin',   'penguin', '#4A6CF7', '#F2F7FF', '#9FE8FF', ['crown']],
+    ['Regnbågsenhörning', 'unicorn', '#FFFFFF', '#FFE6F2', '#FF7EB6', ['rainbow']],
+    ['Galaxkatt',         'cat',     '#3B2A73', '#6A55C2', '#FFD95A', ['galaxy', 'sparkles']],
+    ['Isdrake',           'dragon',  '#8FE3FF', '#E8FAFF', '#FFFFFF', ['sparkles', 'crown']],
+    ['Kosmossköldpadda',  'turtle',  '#A58BFF', '#E7DEFF', '#3B2A73', ['galaxy', 'sparkles']],
+    ['Smaragddrake',      'dragon',  '#2ECC71', '#C9F7DA', '#FFD23F', ['crown']],
+    ['Månskenskanin',     'bunny',   '#C9C2FF', '#F2EFFF', '#FFF3A3', ['halo', 'horn']],
     ['Kungapanda',        'panda',   '#FFFFFF', '#FFFFFF', '#6C7BFF', ['crown']],
     ['Drömenhörning',     'unicorn', '#E8D9FF', '#FFF0FB', '#B388FF', ['wings', 'sparkles']],
-    ['Tuggummiaxolotl',   'axolotl', '#7FD6FF', '#E3F6FF', '#FF7EB6', ['bow']],
     ['Prinsesskyckling',  'chick',   '#FFC2E0', '#FFF0F7', '#FF8FB1', ['wings', 'crown']],
   ];
 
   const slug = s => s.toLowerCase().replace(/å|ä/g, 'a').replace(/ö/g, 'o').replace(/[^a-z0-9]+/g, '-');
-  window.ANIMALS = LIST.map(([name, base, a, b, cc, x]) => ({ id: slug(name), name, base, a, b, c: cc, x }));
+  window.ANIMALS = LIST.map(([name, base, a, b, cc, x], i) => ({ id: slug(name), name, base, a, b, c: cc, x, world: Math.floor(i / 10) + 1 }));
+  // Fyra nivåer med tio djur var. min/max = ordsvårighet (1–10) inom nivån.
+  window.WORLDS = [
+    { n: 1, name: 'Godisängen',    min: 1, max: 3,  start: 2 },
+    { n: 2, name: 'Trollskogen',   min: 3, max: 5,  start: 3 },
+    { n: 3, name: 'Regnbågsdalen', min: 5, max: 8,  start: 5 },
+    { n: 4, name: 'Stjärnriket',   min: 8, max: 10, start: 8 },
+  ];
   window.animalSvg = id => {
     const a = window.ANIMALS.find(x => x.id === id);
     return a ? svg(a) : '';

@@ -23,6 +23,7 @@
       <h1 class="logo">Stavnings<span>djuren</span></h1>
       <div class="hero" id="hero"></div>
       <p class="hero-name" id="hero-name"></p>
+      <div class="world-badge" id="world-badge"></div>
       <button class="btn big primary" id="btn-play">Spela! ✨</button>
       <button class="btn" id="btn-collection">Min samling <span id="collection-count"></span></button>
       <p class="install-tip" id="install-tip">Tips: tryck på <b>Dela</b> ⬆️ och välj <b>Lägg till på hemskärmen</b>.</p>
@@ -51,6 +52,7 @@
 
     <!-- RESULTAT -->
     <section id="view-result" class="view">
+      <div class="world-done" id="world-done" hidden></div>
       <div class="reward" id="reward" hidden>
         <p class="reward-title" id="reward-title"></p>
         <div class="reward-animal" id="reward-animal"></div>
@@ -71,8 +73,8 @@
         <h2>Min samling</h2>
         <span class="count" id="collection-count2"></span>
       </div>
-      <p class="sub">Klara en omgång med alla rätt för att hitta ett nytt djur!</p>
-      <div class="grid" id="grid"></div>
+      <p class="sub">Klara en omgång med alla rätt för att hitta ett nytt djur! Hitta alla tio på en nivå för att låsa upp nästa.</p>
+      <div id="worlds"></div>
     </section>
 
     <!-- FÖRÄLDRAVY -->

@@ -185,3 +185,23 @@ body {
 @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
 
 [hidden] { display: none !important; }
+
+/* ---------- Nivåer ---------- */
+.world-badge { background: rgba(255, 255, 255, .7); border-radius: 18px; padding: 10px 14px; margin: 0 auto 4px; max-width: 320px; }
+.world-badge b { color: var(--primary-dark); font-size: 1.1rem; }
+.world-badge span { display: block; color: var(--muted); font-weight: 700; font-size: .9rem; }
+.paws { display: flex; justify-content: center; gap: 6px; margin: 8px 0 4px; }
+.paws i { width: 16px; height: 16px; border-radius: 50%; background: #E4DCF7; }
+.paws i.on { background: linear-gradient(135deg, var(--pink), var(--primary)); }
+.world { background: rgba(255, 255, 255, .45); border-radius: var(--radius); padding: 12px; margin: 12px 0; }
+.world.complete { background: linear-gradient(160deg, rgba(227, 249, 238, .9), rgba(255, 255, 255, .5)); }
+.world.closed .tile.locked svg { filter: brightness(0) opacity(.07); }
+.world-head { display: flex; align-items: baseline; gap: 8px; }
+.world-head h3 { flex: 1; margin: 0; font-size: 1.15rem; }
+.tag { display: inline-block; margin: 6px 0 8px; padding: 3px 10px; border-radius: 999px; background: #EEE8FF; color: var(--muted); font-weight: 700; font-size: .8rem; }
+.tag.now { background: var(--primary); color: #fff; }
+.tag.done { background: var(--good-bg); color: #13774A; }
+.world .btn.small { display: block; width: 100%; margin-top: 10px; padding: 12px; font-size: 1rem; }
+.world-done { background: linear-gradient(160deg, #FFF6C9, #FFE08A); border-radius: var(--radius); padding: 14px 16px; }
+.world-done p { margin: 4px 0; font-size: 1.1rem; }
+.world-done .trophy { font-size: 3rem; margin: 0; animation: pop .6s ease; }

@@ -31,6 +31,13 @@
     $('hero-name').textContent = owned.length ? ANIMALS.find(a => a.id === id).name : 'Vem hittar du först?';
     $('hero').style.filter = owned.length ? '' : 'brightness(0) opacity(.15)';
     $('collection-count').textContent = `(${owned.length}/${ANIMALS.length})`;
+    const W = Engine.WORLDS[st.world - 1];
+    const ids = Engine.worldAnimals(W.n);
+    const have = ids.filter(x => owned.includes(x)).length;
+    const allDone = Engine.WORLDS.every(x => Engine.worldComplete(x.n));
+    $('world-badge').innerHTML = `<b>Nivå ${W.n} · ${esc(W.name)}</b>
+      <div class="paws">${ids.map(x => `<i class="${owned.includes(x) ? 'on' : ''}"></i>`).join('')}</div>
+      <span>${allDone ? 'Alla nivåer klara! Samla guld-djur ✨' : have === ids.length ? 'Nivån är klar! Samla guld-djur ✨' : `${have}/${ids.length} djur`}</span>`;
     const standalone = window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
     $('install-tip').hidden = standalone || !/iphone|ipad/i.test(navigator.userAgent);
   }
@@ -134,11 +141,25 @@
     if (res.rulePraise) extras.push(`🌟 Du har blivit grym på ${res.rulePraise}!`);
     if (res.levelChange > 0) extras.push('🚀 Du är redo för lite svårare ord!');
     if (res.levelChange < 0) extras.push('🌤️ Nu kör vi några uppvärmningsrundor!');
-    if (n === tot - 1) extras.push('Bara ett ord från ett nytt djur – nästa gång kanske! 🐾');
-    else if (res.levelChange === 0 && n >= 9 && Engine.state.highStreak === 1 && Engine.state.level < 10) {
+    const W = Engine.WORLDS[res.world - 1];
+    const left = Engine.worldAnimals(res.world).filter(x => !Engine.state.animals.includes(x)).length;
+    if (n === tot - 1 && left > 0) extras.push('Bara ett ord från ett nytt djur – nästa gång kanske! 🐾');
+    else if (res.animal && !res.gold && left > 0) extras.push(left === 1 ? `Bara 1 djur kvar på ${W.name}! 🐾` : `Bara ${left} djur kvar på ${W.name}! 🐾`);
+    else if (res.levelChange === 0 && n >= 9 && Engine.state.highStreak === 1 && Engine.state.level < W.max) {
       extras.push('En till riktigt bra omgång, så låser du upp nya ord! ⭐');
     }
     $('extra-msgs').innerHTML = extras.map(t => `<li>${esc(t)}</li>`).join('');
+
+    const wd = $('world-done');
+    if (res.worldComplete) {
+      const N = res.nextWorld && Engine.WORLDS[res.nextWorld - 1];
+      wd.innerHTML = `<p class="trophy">🏆</p><p><b>Du har klarat Nivå ${W.n} – ${esc(W.name)}!</b></p>` +
+        (N ? `<p>Nivå ${N.n} – ${esc(N.name)} är upplåst! 🔓</p>`
+           : '<p>Du har klarat alla nivåer! Spela vidare för att göra djuren till guld ✨</p>');
+      wd.hidden = false;
+    } else {
+      wd.hidden = true;
+    }
 
     const reward = $('reward');
     if (res.animal) {
@@ -171,11 +192,26 @@
   function renderCollection() {
     const st = Engine.state;
     $('collection-count2').textContent = `${st.animals.length}/${ANIMALS.length}`;
-    $('grid').innerHTML = ANIMALS.map(a => {
-      const has = st.animals.includes(a.id);
-      const gold = st.gold.includes(a.id);
-      return `<div class="tile ${has ? '' : 'locked'} ${gold ? 'gold' : ''}">${animalSvg(a.id)}<p>${has ? esc(a.name) + (gold ? ' ✨' : '') : '???'}</p></div>`;
+    $('worlds').innerHTML = Engine.WORLDS.map(W => {
+      const list = ANIMALS.filter(a => a.world === W.n);
+      const have = list.filter(a => st.animals.includes(a.id)).length;
+      const open = Engine.isUnlocked(W.n), done = Engine.worldComplete(W.n), active = st.world === W.n;
+      const tag = active ? '<span class="tag now">▶ Spelar nu</span>'
+        : done ? '<span class="tag done">✅ Klar</span>'
+        : !open ? `<span class="tag">🔒 Klara nivå ${W.n - 1} först</span>` : '';
+      const tiles = list.map(a => {
+        const has = st.animals.includes(a.id);
+        const gold = st.gold.includes(a.id);
+        return `<div class="tile ${has ? '' : 'locked'} ${gold ? 'gold' : ''}">${animalSvg(a.id)}<p>${has ? esc(a.name) + (gold ? ' ✨' : '') : '???'}</p></div>`;
+      }).join('');
+      const play = open && !active ? `<button class="btn small" data-world="${W.n}">${done ? 'Spela igen' : 'Spela den här nivån'}</button>` : '';
+      return `<section class="world ${open ? '' : 'closed'} ${done ? 'complete' : ''}">
+        <div class="world-head"><h3>Nivå ${W.n} · ${esc(W.name)}</h3><span class="count">${have}/${list.length}</span></div>
+        ${tag}<div class="grid">${tiles}</div>${play}</section>`;
     }).join('');
+    $('worlds').querySelectorAll('[data-world]').forEach(b => b.addEventListener('click', () => {
+      if (Engine.setWorld(+b.dataset.world)) show('start');
+    }));
   }
 
   // ---------- Föräldraspärr ----------
@@ -212,13 +248,16 @@
     const rules = s.rules.filter(r => r.n > 0).sort((a, b) => a.acc - b.acc)
       .map(r => `<tr><td>${esc(r.name)}</td><td><div class="bar"><i style="width:${Math.round(r.acc * 100)}%"></i></div></td><td>${pct(r.acc)}</td></tr>`).join('')
       || '<tr><td class="muted">Ingen data än.</td></tr>';
+    const CW = s.worlds[s.world - 1];
     let lv = '';
-    for (let i = 1; i <= 10; i++) lv += `<button data-level="${i}" class="${i === s.level ? 'on' : ''}">${i}</button>`;
+    for (let i = CW.min; i <= CW.max; i++) lv += `<button data-level="${i}" class="${i === s.level ? 'on' : ''}">${i}</button>`;
+    const worldRows = s.worlds.map(w => `<tr><td>Nivå ${w.n} · ${esc(w.name)}</td><td>${w.have}/${w.total}</td><td>${w.complete ? '✅' : w.unlocked ? (w.n === s.world ? '▶' : '') : '🔒'}</td></tr>`).join('');
 
     $('parent-body').innerHTML = `
       <div class="panel">
         <div class="kpis">
-          <div class="kpi"><b>${s.level}</b><span>nuvarande nivå (1–10)</span></div>
+          <div class="kpi"><b>${s.world}</b><span>nivå (${esc(CW.name)})</span></div>
+          <div class="kpi"><b>${s.level}</b><span>ordsvårighet (1–10)</span></div>
           <div class="kpi"><b>${s.rounds}</b><span>spelade omgångar</span></div>
           <div class="kpi"><b>${s.mastered}</b><span>ord som sitter</span></div>
           <div class="kpi"><b>${s.inReview}</b><span>ord att repetera</span></div>
@@ -226,6 +265,11 @@
           <div class="kpi"><b>${s.gold}</b><span>guld-djur</span></div>
         </div>
         <p class="muted">Senaste omgångarna (rätt av 10): ${recent}</p>
+      </div>
+      <div class="panel">
+        <h3>Nivåer</h3>
+        <table class="table">${worldRows}</table>
+        <p class="muted">En nivå är klar när alla tio djur är samlade. Då låses nästa nivå upp. Klara nivåer kan spelas igen via samlingen och ger då guld-djur.</p>
       </div>
       <div class="panel">
         <h3>Svåraste orden</h3>
@@ -238,9 +282,9 @@
         <table class="table">${rules}</table>
       </div>
       <div class="panel">
-        <h3>Välj nivå manuellt</h3>
+        <h3>Ordsvårighet på nivå ${CW.n}</h3>
         <div class="level-row" id="level-row">${lv}</div>
-        <p class="muted">Nivån anpassas annars automatiskt: ner vid 4+ fel, upp efter två omgångar i rad med 9–10 rätt.</p>
+        <p class="muted">Svårigheten anpassas annars automatiskt inom nivåns spann (${CW.min}–${CW.max}): ner vid 4+ fel, upp efter två omgångar i rad med 9–10 rätt.</p>
       </div>
       <div class="panel">
         <h3>Säkerhetskopia</h3>
